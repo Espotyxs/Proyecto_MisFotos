@@ -17,7 +17,59 @@
         }
     internal class Program
         {
-            static void colorHaciaGris (ListaFotos lista, string nombreFichero) //Pasa una imagen de color a una escala de grises
+        static void GeneraMarco(ListaFotos lista, string nombreFichero, string ficheroFinal)
+        {
+
+        }
+        static void colorHaciaSepia(ListaFotos lista, string nombreFichero, string ficheroFinal) //Pasa una imagen de color a sepia
+        {
+            try
+            {
+                Color[,] imagen = CargaImagen(nombreFichero);
+                int altura = imagen.GetLength(0);
+                int anchura = imagen.GetLength(1);
+                for (int i = 0; i < altura; i++)
+                {
+                    for (int j = 0; j < anchura; j++)
+                    {
+                        Color pixelActual = imagen[i, j];
+                        int r = Convert.ToInt32((pixelActual.R * 0.393) + (pixelActual.G * 0.769) + (pixelActual.B * 0.189)); //Multiplicacion de matriz de la transformacion de color con los colores RGB
+                        int g = Convert.ToInt32((pixelActual.R * 0.349) + (pixelActual.G * 0.686) + (pixelActual.B * 0.168));
+                        int b = Convert.ToInt32((pixelActual.R * 0.272) + (pixelActual.G * 0.534) + (pixelActual.B * 0.131));
+                        imagen[i, j] = Color.FromArgb(r, g, b);
+                    }
+                }
+                GuardarImagen(imagen, ficheroFinal);
+                Console.WriteLine("Operacion realizada con exito!");
+            }
+            catch (FileNotFoundException)
+            {
+                try
+                {
+                    nombreFichero = nombreFichero + ".jpeg";
+                    Color[,] imagen = CargaImagen(nombreFichero);
+                    int altura = imagen.GetLength(0);
+                    int anchura = imagen.GetLength(1);
+                    for (int i = 0; i < altura; i++)
+                    {
+                        for (int j = 0; j < anchura; j++)
+                        {
+                            Color pixelActual = imagen[i, j];
+                            int r = Convert.ToInt32((pixelActual.R * 0.393) + (pixelActual.G * 0.769) + (pixelActual.B * 0.189));
+                            int g = Convert.ToInt32((pixelActual.R * 0.349) + (pixelActual.G * 0.686) + (pixelActual.B * 0.168));
+                            int b = Convert.ToInt32((pixelActual.R * 0.272) + (pixelActual.G * 0.534) + (pixelActual.B * 0.131));
+                            imagen[i, j] = Color.FromArgb(r, g, b);
+                        }
+                    }
+                    GuardarImagen(imagen, ficheroFinal);
+                    Console.WriteLine("Operacion realizada con exito!");
+                }
+                catch (FileNotFoundException){
+                    Console.WriteLine("Formato de fichero incorrecto; Formato aceptado --> .JPEG");
+                }
+                }
+        }
+        static void colorHaciaGris(ListaFotos lista, string nombreFichero, string ficheroFinal) //Pasa una imagen de color a una escala de grises
             {
                 try
                 {
@@ -40,7 +92,7 @@
                             imagen[i, j] = Color.FromArgb(gris, gris, gris);
                         }
                     }
-                    GuardarImagen(imagen, nombreFichero);
+                    GuardarImagen(imagen, ficheroFinal);
                     Console.WriteLine("Operacion realizada con exito!");
                 }
                 catch (FileNotFoundException)
@@ -211,11 +263,9 @@
             {
                 bool encontrado = false;
                 int i = 0;
-                Foto f = new Foto();
                 while (i < lista.num && !encontrado)
                 {
-                    f = lista.biblioteca[i];
-                    if (f.fichero == ficheroImagen)
+                    if (lista.biblioteca[i].fichero == ficheroImagen)
                     {
                         encontrado = true;
                         Process.Start(ficheroImagen);
@@ -391,7 +441,7 @@
                 }
                 else if (input == "5") {
                     Foto f = DameFavorita(nuevaLista);
-                    Console.WriteLine(f.fichero);
+                    EscribeFoto(f);
                 }
                 else if (input == "6")
                 {
@@ -441,14 +491,54 @@
                 {
                     Console.WriteLine("Introduzca el nombre del fichero");
                     string fichero = Console.ReadLine();
-                    colorHaciaGris(nuevaLista, fichero);
+                    Console.WriteLine("Introduzca el nombre del fichero final");
+                    string ficheroF = Console.ReadLine();
+                    //acceder por lista
+                    colorHaciaGris(nuevaLista, fichero, ficheroF);
+                    Foto f = new Foto();
+                    f.fichero = ficheroF;
+                    f.album = "Modificadas";
+                    f.fecha = Convert.ToString(DateTime.Now.Date);
+                    f.likes = 0;
+                    int res = PonFoto(nuevaLista, f);
+                    if (res == 0)
+                {
+                    Console.WriteLine("Operacion efectuada con exito");
                 }
+                else
+                {
+                    Console.WriteLine("No hay espacio en la lista");
+                }
+            }
+                else if (input == "11")
+                 {
+                Console.WriteLine("Introduzca el nombre del fichero");
+                string fichero = Console.ReadLine();
+                Console.WriteLine("Introduzca el nombre del fichero final");
+                string ficheroF = Console.ReadLine();
+                //acceder por lista
+                colorHaciaSepia(nuevaLista, fichero, ficheroF);
+                Foto f = new Foto();
+                f.fichero = ficheroF;
+                f.album = "Modificadas";
+                f.fecha = Convert.ToString(DateTime.Now.Date);
+                f.likes = 0;
+                int res = PonFoto(nuevaLista, f);
+                if (res == 0)
+                {
+                    Console.WriteLine("Operacion efectuada con exito");
+                }
+                else
+                {
+                    Console.WriteLine("No hay espacio en la lista");
+                }
+            }
                 else
                 {
                     Console.WriteLine("Insercion incorrecta");
                 }
             }
-            static int CargaLista (ListaFotos lista, string nombreFichero) //Carga una lista externa, devuelve 0 (Correcto); -1(No hay espacio); -3(No se encuentra el fichero); -2(Fichero en formato incorrecto)
+            static int CargaLista (ListaFotos lista, string nombreFichero) //Carga una lista externa, devuelve 0 (Correcto); -1(No hay espacio); -3(No se encuentra el fichero); -2(Fichero en formato incorrecto); -4(Si la lista esta vacia por dentro)
             {
                 try
                 {
@@ -492,6 +582,8 @@
                 string input = "";
                 while (input != "0")
                 {
+                    Console.WriteLine("");
+                    Console.WriteLine("Presionar cualquier tecla para avanzar");
                     Console.ReadKey();
                     Console.Clear();
                     Console.WriteLine("---------------------Terminal de Fotos----------------------------");
@@ -507,6 +599,7 @@
                     Console.WriteLine("8 - Eliminar la foto identificada con el nombre del fichero que contiene su imagen,que introduce el usuario por teclado");
                     Console.WriteLine("9 - Salvar la lista de fotos en el fichero cuyo nombre introduce el usuario por teclado");
                     Console.WriteLine("10 - Pasar foto de color a escala de grises");
+                    Console.WriteLine("11 - Pasar foto de color a tono sepia");
                     input = Console.ReadLine();
                     Console.Clear();
                     Menu(generica, input);
