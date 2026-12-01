@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProyectoGestorFotos")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d654be63e3d2e142c6b26fc4bfb4552e0d1a5f41")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3923b7b867389f0b25d824f7a902f57977f6cb9e")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProyectoGestorFotos")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProyectoGestorFotos")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

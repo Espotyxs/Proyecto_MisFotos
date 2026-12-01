@@ -1,26 +1,23 @@
-﻿    using System.Drawing;
+﻿    using System.Diagnostics;
+    using System.Drawing;
     using System.Drawing.Imaging;
     using System.Windows.Forms;
-    using System.Diagnostics;
-    namespace ProyectoGestorFotos
+namespace ProyectoGestorFotos
+{
+    class Foto
     {
-        class Foto
-        {
-            public string fichero, fecha, album;
-            public int likes;
+        public string fichero, fecha, album, descripcion;
+        public int likes;
 
-        }
-        class ListaFotos
-        {
-            public Foto[] biblioteca = new Foto[1000]; //decl. de array de objetos
-            public int num = 0;
-        }
+    }
+    class ListaFotos
+    {
+        public Foto[] biblioteca = new Foto[1000]; //decl. de array de objetos
+        public int num = 0;
+    }
     internal class Program
-        {
-        static void GeneraMarco(ListaFotos lista, string nombreFichero, string ficheroFinal)
-        {
-
-        }
+    {
+        
         static void colorHaciaSepia(ListaFotos lista, string nombreFichero, string ficheroFinal) //Pasa una imagen de color a sepia
         {
             try
@@ -44,9 +41,17 @@
             }
             catch (FileNotFoundException)
             {
+                Console.WriteLine("Formato de fichero incorrecto; Formato aceptado --> .JPEG");
+            }
+            catch (System.ArgumentException)
+            {
+                Console.WriteLine("No puede ser nulo el nombre del archivo!");
+            }
+
+            static void GeneraMarco(ListaFotos lista, string nombreFichero, string ficheroFinal) //Recorre la matriz de pixeles buscando los bordes y genera un marco de 8px
+            {
                 try
                 {
-                    nombreFichero = nombreFichero + ".jpeg";
                     Color[,] imagen = CargaImagen(nombreFichero);
                     int altura = imagen.GetLength(0);
                     int anchura = imagen.GetLength(1);
@@ -54,22 +59,178 @@
                     {
                         for (int j = 0; j < anchura; j++)
                         {
-                            Color pixelActual = imagen[i, j];
-                            int r = Convert.ToInt32((pixelActual.R * 0.393) + (pixelActual.G * 0.769) + (pixelActual.B * 0.189));
-                            int g = Convert.ToInt32((pixelActual.R * 0.349) + (pixelActual.G * 0.686) + (pixelActual.B * 0.168));
-                            int b = Convert.ToInt32((pixelActual.R * 0.272) + (pixelActual.G * 0.534) + (pixelActual.B * 0.131));
-                            imagen[i, j] = Color.FromArgb(r, g, b);
+                            if (i < 8 || i >= altura - 8 || j < 8 || j >= anchura - 8)
+                            {
+                                imagen[i, j] = Color.FromArgb(255, 0, 0);
+                            }
                         }
                     }
-                    GuardarImagen(imagen, ficheroFinal);
+                }
+                catch (FileNotFoundException)
+                {
+                    Console.WriteLine("No se ha encontrado el archivo");
+                }
+                catch (FormatException){
+                    Console.WriteLine("Formato de archivo incorrecto");
+                }
+                catch (System.ArgumentException)
+                {
+                    Console.WriteLine("No puede ser nulo el nombre del archivo!");
+                }
+            }
+
+            static void invertirVerticalmente(ListaFotos lista, string nombreFichero) //Imagen, la invierte (Le da la vuelta)
+            {
+                try
+                {
+                    Color[,] imagen = CargaImagen(nombreFichero);
+                    int altura = imagen.GetLength(0);
+                    int anchura = imagen.GetLength(1);
+
+                    // Creem una matriu nova per guardar la foto invertida
+                    Color[,] imagenInvertida = new Color[altura, anchura];
+
+                    for (int i = 0; i < altura; i++)
+                    {
+                        for (int j = 0; j < anchura; j++)
+                        {
+                            // La fila 'i' de dalt passa a la posició '(altura - 1) - i' de baix
+                            imagenInvertida[(altura - 1) - i, j] = imagen[i, j];
+                        }
+                    }
+
+                    GuardarImagen(imagenInvertida, nombreFichero);
                     Console.WriteLine("Operacion realizada con exito!");
                 }
-                catch (FileNotFoundException){
-                    Console.WriteLine("Formato de fichero incorrecto; Formato aceptado --> .JPEG");
+                    catch (FileNotFoundException)
+                    {
+                        Console.WriteLine("No se ha encontrado el fichero");
+                    }
+                catch (FormatException)
+                {
+                    Console.WriteLine("Formato de fichero incorrecto; Formato aceptado --> .JPG");
+                }
+            }
+            static void RecorteImagen(string nombreFichero, int supx, int supy, int infx, int infy)
+            {
+                try
+                {
+                    int alturaNueva = infy - supy;
+                    int anchuraNueva = infx - supx;
+                    Color[,] imagen = CargaImagen(nombreFichero);
+                    Color[,] recorte = new Color[alturaNueva, anchuraNueva];
+                    int altura = imagen.GetLength(0);
+                    int anchura = imagen.GetLength(1);
+                    if(supx > anchura || supx < 0 || supy> altura || supy < 0 || infx > anchura || infx < 0 || infy > altura || infy < 0 || supx>= infx || supy>= infy)
+                    {
+                        Console.WriteLine("Coordenadas invalidas");
+                    }
+                    else
+                    {
+                        for (int i = 0; i < alturaNueva; i++)
+                        {
+                            for (int j = 0; j < anchuraNueva; j++)
+                            {
+                                recorte[i, j] = imagen[supy + i, supx + j];
+                            }
+                        }
+                    }
+                    
+                }
+                catch (FileNotFoundException)
+                {
+                    Console.WriteLine("No se ha encontrado el fichero");
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine("Formato de fichero incorrecto; Formato aceptado --> .JPG");
+                }
+                catch (System.ArgumentException)
+                {
+                    Console.WriteLine("No puede ser nulo el nombre del archivo!");
+                }
+            }
+            static void ReduccionImagen (ListaFotos lista, string nombreFichero, string ficheroFinal)
+            {
+                try
+                {
+                    Color[,] imagen = CargaImagen(nombreFichero);
+                    int altura = imagen.GetLength(0);
+                    int anchura = imagen.GetLength(1);
+                    int nuevaAltura = altura / 2;
+                    int nuevaAnchura = anchura / 2;
+                    Color[,] reducida = new Color[nuevaAltura, nuevaAnchura];
+                    for (int i = 0; i < nuevaAltura; i++)
+                    {
+                        for (int j = 0; j < nuevaAnchura; j++)
+                        {
+                            reducida[i, j] = imagen[i * 2, j * 2];
+                        }
+                    }
+                    GuardarImagen(reducida, ficheroFinal);
+                }
+                catch (FileNotFoundException)
+                {
+                    Console.WriteLine("No se ha encontrado el fichero");
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine("Formato de fichero incorrecto; Formato aceptado --> .JPG");
+                }
+                catch (System.ArgumentException)
+                {
+                    Console.WriteLine("No puede ser nulo el nombre del archivo!");
                 }
                 }
-        }
-        static void colorHaciaGris(ListaFotos lista, string nombreFichero, string ficheroFinal) //Pasa una imagen de color a una escala de grises
+            static void crearMosaico(string nombreFichero, string ficheroFinal)
+            {
+                try
+                {
+                    Color[,] imagen = CargaImagen(nombreFichero);
+                    int altura = imagen.GetLength(0);
+                    int anchura = imagen.GetLength(1);
+                    // 1. Reducimos la imagen (usando el código de promedio de bloques del paso anterior)
+                    int altRed = altura / 2;
+                    int ancRed = anchura / 2;
+                    Color[,] reducida = new Color[altRed, ancRed];
+                    for (int i = 0; i < altRed; i++)
+                    {
+                        for (int j = 0; j < ancRed; j++)
+                        {
+                            reducida[i, j] = imagen[i * 2, j * 2];
+                        }
+                    }
+
+                    // 2. Creamos la matriz del mosaico (tamaño final = reducido * factor)
+                    int altMosaico = altRed * 2;
+                    int ancMosaico = ancRed * 2;
+                    Color[,] mosaico = new Color[altMosaico, ancMosaico];
+
+                    // 3. Replicamos la imagen reducida usando el resto (%)
+                    for (int i = 0; i < altMosaico; i++)
+                    {
+                        for (int j = 0; j < ancMosaico; j++)
+                        {
+                            mosaico[i, j] = reducida[i % altRed, j % ancRed];
+                        }
+                    }
+                    GuardarImagen(mosaico, ficheroFinal);
+                }
+                catch (FileNotFoundException)
+                {
+                    Console.WriteLine("No se ha encontrado el fichero");
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine("Formato de fichero incorrecto; Formato aceptado --> .JPG");
+                }
+                catch (System.ArgumentException)
+                {
+                    Console.WriteLine("No puede ser nulo el nombre del archivo!");
+                }
+
+            }
+            static void colorHaciaGris(ListaFotos lista, string nombreFichero, string ficheroFinal) //Pasa una imagen de color a una escala de grises
             {
                 try
                 {
@@ -85,7 +246,7 @@
                             double g = pixelActual.G;
                             double b = pixelActual.B;
 
-                            int gris = Convert.ToInt32((r + g + b)/3);
+                            int gris = Convert.ToInt32((r + g + b) / 3);
                             int enteroR = Convert.ToInt32(r);
                             int enteroG = Convert.ToInt32(g);
                             int enteroB = Convert.ToInt32(b);
@@ -112,8 +273,8 @@
                                 double g = pixelActual.G;
                                 double b = pixelActual.B;
 
-                            int gris = Convert.ToInt32((r + g + b) / 3);
-                            int enteroR = Convert.ToInt32(r);
+                                int gris = Convert.ToInt32((r + g + b) / 3);
+                                int enteroR = Convert.ToInt32(r);
                                 int enteroG = Convert.ToInt32(g);
                                 int enteroB = Convert.ToInt32(b);
                                 imagen[i, j] = Color.FromArgb(gris, gris, gris);
@@ -201,6 +362,10 @@
                     w.Close();
                     Console.WriteLine("Operacion efecutada con exito!");
                 }
+                catch (System.ArgumentException)
+                {
+                    Console.WriteLine("error!");
+                }
                 catch (FileNotFoundException)
                 {
                     try
@@ -259,7 +424,7 @@
                     return -1;
                 }
             }
-            static int MuestraImagen (ListaFotos lista, string ficheroImagen)//Muestra la imagen por pantalla; 0(Correcto); -1(No encuentra la foto)
+            static int MuestraImagen(ListaFotos lista, string ficheroImagen)//Muestra la imagen por pantalla; 0(Correcto); -1(No encuentra la foto)
             {
                 bool encontrado = false;
                 int i = 0;
@@ -276,7 +441,7 @@
                 }
                 return -1;
             }
-            static int HazLike (ListaFotos lista, string ficheroImagen) //Añade +1 a la variable likes de una foto en especifico; 0(Correcto); -1(Si no encuentra al foto)
+            static int HazLike(ListaFotos lista, string ficheroImagen) //Añade +1 a la variable likes de una foto en especifico; 0(Correcto); -1(Si no encuentra al foto)
             {
                 bool encontrado = false;
                 int i = 0;
@@ -303,7 +468,7 @@
                 while (i < lista.num)
                 {
                     f = lista.biblioteca[i];
-                    if(f.likes > max)
+                    if (f.likes > max)
                     {
                         pos = i;
                         max = f.likes;
@@ -314,9 +479,9 @@
             }
             static void EscribeFoto(Foto foto)// Escribe la lista por pantalla
             {
-                Console.WriteLine("Fichero: "+foto.fichero +" Fecha: "+ foto.fecha +" Album: "+ foto.album + " Likes: " + foto.likes);
+                Console.WriteLine("Fichero: " + foto.fichero + " Fecha: " + foto.fecha + " Album: " + foto.album + " Likes: " + foto.likes);
             }
-            static int PonFoto (ListaFotos lista, Foto foto) //Añade una foto a la lista; Return0(si la añade correctamente); -1(Si no cabe en la lista)
+            static int PonFoto(ListaFotos lista, Foto foto) //Añade una foto a la lista; Return0(si la añade correctamente); -1(Si no cabe en la lista)
             {
                 try
                 {
@@ -329,13 +494,13 @@
                     return -1;
                 }
             }
-            static void EscribeLista (ListaFotos lista) //Expone los objetos de una lista por pantalla
+            static void EscribeLista(ListaFotos lista) //Expone los objetos de una lista por pantalla
             {
                 if (lista == null || lista.num == 0)
-            {
-                Console.Write("No hay elementos en la lista");
-                return;
-            }
+                {
+                    Console.Write("No hay elementos en la lista");
+                    return;
+                }
                 int i = 0;
                 Foto foto = new Foto();
                 while (i < lista.num)
@@ -346,7 +511,7 @@
                 }
             }
 
-            static ListaFotos DameFotosAlbum (ListaFotos lista, string album) //Expone al usuario las fotos de un album que especifica el user; Retorna una lista(Si encuentra fotos); Null(Si no encuentra fotos)
+            static ListaFotos DameFotosAlbum(ListaFotos lista, string album) //Expone al usuario las fotos de un album que especifica el user; Retorna una lista(Si encuentra fotos); Null(Si no encuentra fotos)
             {
                 Foto[] pertenencientes = new Foto[lista.biblioteca.Length];
                 int i = 0;
@@ -397,16 +562,16 @@
                     }
                     if (e == -2)
                     {
-                    Console.WriteLine("El fichero esta en formato incorrecto (Aceptado --> .txt");
+                        Console.WriteLine("El fichero esta en formato incorrecto (Aceptado --> .txt");
                     }
                     if (e == -3)
                     {
-                    Console.WriteLine("No se puede encontrar el fichero");
+                        Console.WriteLine("No se puede encontrar el fichero");
                     }
                     if (e == -4)
-                {
-                    Console.WriteLine("Error en el fichero o entrada incorrecta");
-                }
+                    {
+                        Console.WriteLine("Error en el fichero o entrada incorrecta");
+                    }
                 }
                 else if (input == "2")
                 {
@@ -439,7 +604,8 @@
                     }
 
                 }
-                else if (input == "5") {
+                else if (input == "5")
+                {
                     Foto f = DameFavorita(nuevaLista);
                     EscribeFoto(f);
                 }
@@ -502,49 +668,49 @@
                     f.likes = 0;
                     int res = PonFoto(nuevaLista, f);
                     if (res == 0)
-                {
-                    Console.WriteLine("Operacion efectuada con exito");
+                    {
+                        Console.WriteLine("Operacion efectuada con exito");
+                    }
+                    else
+                    {
+                        Console.WriteLine("No hay espacio en la lista");
+                    }
                 }
-                else
-                {
-                    Console.WriteLine("No hay espacio en la lista");
-                }
-            }
                 else if (input == "11")
-                 {
-                Console.WriteLine("Introduzca el nombre del fichero");
-                string fichero = Console.ReadLine();
-                Console.WriteLine("Introduzca el nombre del fichero final");
-                string ficheroF = Console.ReadLine();
-                //acceder por lista
-                colorHaciaSepia(nuevaLista, fichero, ficheroF);
-                Foto f = new Foto();
-                f.fichero = ficheroF;
-                f.album = "Modificadas";
-                f.fecha = Convert.ToString(DateTime.Now.Date);
-                f.likes = 0;
-                int res = PonFoto(nuevaLista, f);
-                if (res == 0)
                 {
-                    Console.WriteLine("Operacion efectuada con exito");
+                    Console.WriteLine("Introduzca el nombre del fichero");
+                    string fichero = Console.ReadLine();
+                    Console.WriteLine("Introduzca el nombre del fichero final");
+                    string ficheroF = Console.ReadLine();
+                    //acceder por lista
+                    colorHaciaSepia(nuevaLista, fichero, ficheroF);
+                    Foto f = new Foto();
+                    f.fichero = ficheroF;
+                    f.album = "Modificadas";
+                    f.fecha = Convert.ToString(DateTime.Now.Date);
+                    f.likes = 0;
+                    int res = PonFoto(nuevaLista, f);
+                    if (res == 0)
+                    {
+                        Console.WriteLine("Operacion efectuada con exito");
+                    }
+                    else
+                    {
+                        Console.WriteLine("No hay espacio en la lista");
+                    }
                 }
-                else
-                {
-                    Console.WriteLine("No hay espacio en la lista");
-                }
-            }
                 else
                 {
                     Console.WriteLine("Insercion incorrecta");
                 }
             }
-            static int CargaLista (ListaFotos lista, string nombreFichero) //Carga una lista externa, devuelve 0 (Correcto); -1(No hay espacio); -3(No se encuentra el fichero); -2(Fichero en formato incorrecto); -4(Si la lista esta vacia por dentro)
+            static int CargaLista(ListaFotos lista, string nombreFichero) //Carga una lista externa, devuelve 0 (Correcto); -1(No hay espacio); -3(No se encuentra el fichero); -2(Fichero en formato incorrecto); -4(Si la lista esta vacia por dentro)
             {
                 try
                 {
                     StreamReader r = new StreamReader(nombreFichero);
                     string linea = r.ReadLine();
-                    while(linea != null)
+                    while (linea != null)
                     {
                         string[] trozos = linea.Split(' ');
                         Foto f = new Foto();
@@ -573,7 +739,7 @@
                 }
                 catch (NullReferenceException)
                 {
-                return -4;
+                    return -4;
                 }
             }
             static void Main(string[] args)
@@ -607,3 +773,4 @@
             }
         }
     }
+}
