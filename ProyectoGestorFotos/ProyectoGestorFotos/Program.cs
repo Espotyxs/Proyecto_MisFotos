@@ -13,7 +13,7 @@ namespace ProyectoGestorFotos
     }
     class ListaFotos
     {
-        public Foto[] biblioteca = new Foto[1000]; //decl. de array de objetos
+        public Foto[] biblioteca = new Foto[100]; //decl. de array de objetos
         public int num = 0;
     }
     internal class Program
@@ -639,20 +639,16 @@ namespace ProyectoGestorFotos
         }
         static int MuestraImagen(ListaFotos lista, string ficheroImagen)//Muestra la imagen por pantalla; 0(Correcto); -1(No encuentra la foto)
         {
-            bool encontrado = false;
-            int i = 0;
-            while (i < lista.num && !encontrado)
+            try
             {
-                if (lista.biblioteca[i].fichero == ficheroImagen)
-                {
-                    encontrado = true;
-                    Process.Start(ficheroImagen);
-                    Console.ReadKey();
-                    return 0;
-                }
-                i++;
+                Color[,] imagen = CargaImagen(ficheroImagen);
+                MuestraImagenPixels(imagen);
+                return 0;
             }
-            return -1;
+            catch (FileNotFoundException)
+            {
+                return -1;
+            }
         }
         static int HazLike(ListaFotos lista, string ficheroImagen) //Añade +1 a la variable likes de una foto en especifico; 0(Correcto); -1(Si no encuentra al foto)
         {
@@ -688,8 +684,8 @@ namespace ProyectoGestorFotos
         }
         static Foto DameFavorita(ListaFotos lista) //Hace una comparacion de todos los likes de todas las fotos de una lista y retorna la foto con mas likes
         {
-            int pos = 0;
-            int max = 0;
+            int pos = 0; //Guarda la posicion de la foto con mas likes
+            int max = 0; //MAX likes
             int i = 0;
             Foto f = new Foto();
             while (i < lista.num)
