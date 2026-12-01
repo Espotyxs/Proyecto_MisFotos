@@ -6,8 +6,8 @@ namespace ProyectoGestorFotos
 {
     class Foto
     {
-        public string fichero, album, descripcion; // AFEGIT (v2): descripcion ja existia, ara s'utilitza a tot arreu
-        public DateTime fecha; // AFEGIT (v2): la fecha passa de string a DateTime
+        public string fichero, album, descripcion;
+        public DateTime fecha;
         public int likes;
 
     }
@@ -237,7 +237,6 @@ namespace ProyectoGestorFotos
                 return -2;
             }
         }
-        // CORREGIT: ara retorna un codi (0 correcte, -1 no troba fitxer, -2 fitxer incorrecte)
         static int ReduccionImagen(ListaFotos lista, string nombreFichero, string ficheroFinal)
         {
             try
@@ -588,7 +587,7 @@ namespace ProyectoGestorFotos
                 while (i < lista.num)
                 {
                     Foto f = lista.biblioteca[i];
-                    w.WriteLine("{0} {1} {2} {3} {4}", f.fichero, FormatoFecha(f.fecha), f.album, f.likes, f.descripcion);
+                    w.WriteLine("{0}|{1}|{2}|{3}|{4}", f.fichero, FormatoFecha(f.fecha), f.album, f.likes, f.descripcion);
                     i++;
                 }
                 w.Close();
@@ -600,23 +599,7 @@ namespace ProyectoGestorFotos
             }
             catch (FileNotFoundException)
             {
-                try
-                {
-                    fichero = fichero + ".txt";
-                    StreamWriter w = new StreamWriter(fichero);
-                    int i = 0;
-                    while (i < lista.num)
-                    {
-                        Foto f = lista.biblioteca[i];
-                        w.WriteLine("{0} {1} {2} {3} {4}", f.fichero, FormatoFecha(f.fecha), f.album, f.likes, f.descripcion);
-                        i++;
-                    }
-                    w.Close();
-                }
-                catch (FileNotFoundException)
-                {
-                    Console.WriteLine("No se ha encontrado el fichero");
-                }
+                Console.WriteLine("No se ha encontrado el archivo");
             }
             catch (FormatException)
             {
@@ -881,12 +864,12 @@ namespace ProyectoGestorFotos
                 input = Console.ReadLine();
                 try
                 {
-                    string[] trozos = input.Split(' ');
+                    string[] trozos = input.Split('|');
                     f.fichero = trozos[0];
                     f.fecha = ConvierteFecha(trozos[1]);
                     f.album = trozos[2];
                     f.likes = Convert.ToInt32(trozos[3]);
-                    f.descripcion = string.Join(" ", trozos, 4, trozos.Length - 4);
+                    f.descripcion = trozos[4];
                     if (PonFoto(nuevaLista, f) == 0)
                     {
                         Console.WriteLine("Se ha efectuado la operacion");
@@ -969,8 +952,8 @@ namespace ProyectoGestorFotos
                 Console.WriteLine("Introduzca el nombre del fichero final");
                 string ficheroF = Console.ReadLine();
                 //acceder por lista
-                int resT = colorHaciaGris(nuevaLista, fichero, ficheroF);
-                if (resT == 0)
+                int res = colorHaciaGris(nuevaLista, fichero, ficheroF);
+                if (res == 0)
                 {
                     RegistraFotoModificada(nuevaLista, ficheroF);
                 }
@@ -982,8 +965,8 @@ namespace ProyectoGestorFotos
                 Console.WriteLine("Introduzca el nombre del fichero final");
                 string ficheroF = Console.ReadLine();
                 //acceder por lista
-                int resT = colorHaciaSepia(nuevaLista, fichero, ficheroF);
-                if (resT == 0)
+                int res = colorHaciaSepia(nuevaLista, fichero, ficheroF);
+                if (res == 0)
                 {
                     RegistraFotoModificada(nuevaLista, ficheroF);
                 }
@@ -1030,8 +1013,8 @@ namespace ProyectoGestorFotos
                 {
                     string[] rgb = Console.ReadLine().Split(' ');
                     Color colorMarco = Color.FromArgb(Convert.ToInt32(rgb[0]), Convert.ToInt32(rgb[1]), Convert.ToInt32(rgb[2]));
-                    int resT = GeneraMarco(nuevaLista, fichero, ficheroF, colorMarco);
-                    if (resT == 0)
+                    int res = GeneraMarco(nuevaLista, fichero, ficheroF, colorMarco);
+                    if (res == 0)
                     {
                         RegistraFotoModificada(nuevaLista, ficheroF);
                     }
@@ -1055,8 +1038,8 @@ namespace ProyectoGestorFotos
                 string fichero = Console.ReadLine();
                 Console.WriteLine("Introduzca el nombre del fichero final");
                 string ficheroF = Console.ReadLine();
-                int resT = AnadirLikes(nuevaLista, fichero, ficheroF);
-                if (resT == 0)
+                int res = AnadirLikes(nuevaLista, fichero, ficheroF);
+                if (res == 0)
                 {
                     RegistraFotoModificada(nuevaLista, ficheroF);
                 }
@@ -1071,8 +1054,8 @@ namespace ProyectoGestorFotos
                 string tipo = Console.ReadLine();
                 if (tipo == "1" || tipo == "2")
                 {
-                    int resT = CoposDeNieve(fichero, ficheroF, Convert.ToInt32(tipo));
-                    if (resT == 0)
+                    int res = CoposDeNieve(fichero, ficheroF, Convert.ToInt32(tipo));
+                    if (res == 0)
                     {
                         RegistraFotoModificada(nuevaLista, ficheroF);
                     }
@@ -1098,8 +1081,8 @@ namespace ProyectoGestorFotos
                     int infx = Convert.ToInt32(Console.ReadLine());
                     Console.WriteLine("Esquina inferior derecha: introduzca la coordenada y");
                     int infy = Convert.ToInt32(Console.ReadLine());
-                    int resT = RecorteImagen(fichero, ficheroF, supx, supy, infx, infy);
-                    if (resT == 0)
+                    int res = RecorteImagen(fichero, ficheroF, supx, supy, infx, infy);
+                    if (res == 0)
                     {
                         RegistraFotoModificada(nuevaLista, ficheroF);
                     }
@@ -1127,8 +1110,8 @@ namespace ProyectoGestorFotos
                 string fichero = Console.ReadLine();
                 Console.WriteLine("Introduzca el nombre del fichero final");
                 string ficheroF = Console.ReadLine();
-                int resT = crearMosaico(fichero, ficheroF);
-                if (resT == 0)
+                int res = crearMosaico(fichero, ficheroF);
+                if (res == 0)
                 {
                     RegistraFotoModificada(nuevaLista, ficheroF);
                 }
@@ -1143,16 +1126,16 @@ namespace ProyectoGestorFotos
                 string tipo = Console.ReadLine();
                 if (tipo == "1" || tipo == "2")
                 {
-                    int resT;
+                    int res;
                     if (tipo == "1")
                     {
-                        resT = invertirHorizontalmente(nuevaLista, fichero, ficheroF);
+                        res = invertirHorizontalmente(nuevaLista, fichero, ficheroF);
                     }
                     else
                     {
-                        resT = invertirVerticalmente(nuevaLista, fichero, ficheroF);
+                        res = invertirVerticalmente(nuevaLista, fichero, ficheroF);
                     }
-                    if (resT == 0)
+                    if (res == 0)
                     {
                         RegistraFotoModificada(nuevaLista, ficheroF);
                     }
@@ -1177,7 +1160,7 @@ namespace ProyectoGestorFotos
                 {
                     if (linea != "")
                     {
-                        string[] trozos = linea.Split(' ');
+                        string[] trozos = linea.Split('|');
                         if (trozos.Length < 4)
                         {
                             r.Close();
@@ -1188,7 +1171,14 @@ namespace ProyectoGestorFotos
                         f.fecha = ConvierteFecha(trozos[1]);
                         f.album = trozos[2];
                         f.likes = Convert.ToInt32(trozos[3]);
-                        f.descripcion = string.Join(" ", trozos, 4, trozos.Length - 4); 
+                        if (trozos[4].Length != null)
+                        {
+                            f.descripcion = trozos[4];
+                        }
+                        else
+                        {
+                            f.descripcion = "";
+                        }
                         lista.biblioteca[lista.num] = f;
                         lista.num = lista.num + 1;
                     }
